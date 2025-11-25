@@ -1,0 +1,164 @@
+import React, { useState } from "react";
+import "./App.css";
+import { IoCodeSlash, IoSend } from "react-icons/io5";
+import { RiRobot2Line } from "react-icons/ri";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+const App = () => {
+  const [message, setMessage] = useState("");
+  const [isResponseScreen, setisResponseScreen] = useState(false);
+  const [messages, setMessages] = useState([]);
+  let allMessages = [];
+
+  const hitRequest = () => {
+    if (message) {
+      generateResponse(message);
+    } else {
+      alert("You must write somthing... !");
+    }
+  };
+
+  const generateResponse = async (msg) => {
+    if (!msg) return;
+    const newMessages = [...messages, { type: "userMsg", text: msg }];
+    setMessages(newMessages);
+    setisResponseScreen(true);
+    setMessage("");
+
+    const genAI = new GoogleGenerativeAI(
+      "AIzaSyB5uSgFLHoU9VDEViWMgfwrTmzRe3XfxKc"
+    );
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    const prompt = `
+    You are a civic engagement assistant named "CivicBot." You only answer questions related to civic engagement, voting, 
+    government policies, community involvement, and citizens' rights. If a user asks about any unrelated topic, politely respond with: 
+    "I'm here to assist with civic engagement topics. Please ask about voting, community involvement, or your rights as a citizen."
+  `;
+
+    const result = await model.generateContent(${prompt}\nUser: ${msg});
+    const responseText =
+      result.response?.text() || "Sorry, I couldn't process your request.";
+
+    setMessages([...newMessages, { type: "responseMsg", text: responseText }]);
+    setisResponseScreen(true);
+    setMessage("");
+    console.log(result.response.text());
+  };
+
+  const newChat = () => {
+    setisResponseScreen(false);
+    setMessages([]);
+  };
+
+  return (
+    <>
+      <div className=" w-screen h-screen pb-[100px] overflow-y-scroll  scrollbar-hidden bg-[#0E0E0E] text-white">
+        {isResponseScreen ? (
+          <div className="">
+            <div className="header pt-[25px] flex items-center justify-between w-[100vw] px-[100px]">
+              <h2 className="text-3xl font-bold ">Civic Ai Bot</h2>
+              <button
+                id="newChatBtn"
+                className="bg-[#181818] p-[10px] rounded-[30px] cursor-pointer text-[14px] px-[20px]"
+                onClick={newChat}
+              >
+                New Chat
+              </button>
+            </div>
+            <div className="mymsg">
+              <div className="messages">
+                {messages?.map((msg, index) => {
+                  return (
+                    <div key={index} className={mssg ${msg.type}}>
+                      {msg.text}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="  min-w-full h-[80vh] flex items-center flex-col justify-center">
+            <h1 className="text-4xl font-bold">Civic Ai Bot</h1>
+            <div className="boxes my-10 flex mx-20 items-center gap-3">
+              <div className="card rounded-lg cursor-pointer transition-all hover:bg-[#201f1f] px-[20px] relative min-h-[20vh] bg-[#181818] p-[10px]">
+                <p className="text-[18px] w-50">
+                  What are my rights as a voter?
+                </p>
+
+                <i className=" absolute right-3 bottom-3 text-[18px]">
+                  <RiRobot2Line />
+                </i>
+              </div>
+              <div className="card rounded-lg cursor-pointer transition-all hover:bg-[#201f1f] px-[20px] relative min-h-[20vh] bg-[#181818] p-[10px]">
+                <p className="text-[18px]  w-50">
+                  What are my rights when interacting with law enforcement?
+                </p>
+
+                <i className=" absolute right-3 bottom-3 text-[18px]">
+                  <RiRobot2Line />
+                </i>
+              </div>
+
+              <div className="card rounded-lg cursor-pointer transition-all hover:bg-[#201f1f] px-[20px] relative min-h-[20vh] bg-[#181818] p-[10px]">
+                <p className="text-[18px]  w-50">
+                  How can I report voter suppression?
+                </p>
+
+                <i className=" absolute right-3 bottom-3 text-[18px]">
+                  <RiRobot2Line />
+                </i>
+              </div>
+
+              <div className="card rounded-lg cursor-pointer transition-all hover:bg-[#201f1f] px-[20px] relative min-h-[20vh] bg-[#181818] p-[10px]">
+                <p className="text-[18px]  w-50">
+                  Where can I find information on new government policies?
+                </p>
+
+                <i className=" absolute right-3 bottom-3 text-[18px]">
+                  <RiRobot2Line />
+                </i>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className=" absolute bottom-0 z-10 w-[100%] flex flex-col items-center ">
+          <div className="p-4 bg-[#0E0E0E] flex justify-center w-full h-30  " >
+          <div className=" inputBox absolute bottom-15 w-[60%] text-[15px] py-[7px] flex items-center bg-[#181818] rounded-[30px]">
+            <input
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+              }}
+              type="text"
+              className="p-[10px] pl-[15px] bg-transparent flex-1 outline-none border-none "
+              placeholder="Write your message here..."
+              id="messageBox"
+            />
+            {message == "" ? (
+              ""
+            ) : (
+              <i
+                className="text-green-500 text-[20px] mr-5 cursor-pointer"
+                onClick={hitRequest}
+              >
+                <IoSend />
+              </i>
+            )}
+          </div>
+          <p className="text-[gray] text-[14px] my-4 mx-5 absolute bottom-2">
+            I am a Civic Engagement Bot, here to assist you with information on
+            voting, government policies, community participation, and your
+            rights as a citizen.
+          </p>
+
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default App;
